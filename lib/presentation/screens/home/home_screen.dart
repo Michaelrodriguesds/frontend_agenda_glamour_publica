@@ -15,6 +15,7 @@ import '../../../core/theme/brand_color.dart';
 import '../../widgets/theme_picker_sheet.dart';
 import '../../widgets/loading_overlay.dart';
 import '../appointments/appointment_form_screen.dart';
+import '../feedback/feedback_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 
 // ── Tela inicial ──────────────────────────────────────────────────
@@ -115,10 +116,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         ]),
         actions: [
-          IconButton(
-            tooltip: 'Mudar estilo do app',
-            icon: Icon(Icons.palette_outlined, color: AppColors.textMuted),
-            onPressed: _pickTheme,
+          PopupMenuButton<String>(
+            tooltip: 'Mais opções',
+            icon: Icon(Icons.more_vert, color: AppColors.textMuted),
+            color: AppColors.card,
+            onSelected: (v) {
+              if (v == 'tema') _pickTheme();
+              if (v == 'relato') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FeedbackScreen()),
+                );
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem<String>(
+                value: 'tema',
+                child: Row(children: [
+                  Icon(Icons.palette_outlined, color: AppColors.textMuted, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Mudar estilo do app', style: TextStyle(color: AppColors.text)),
+                ]),
+              ),
+              PopupMenuItem<String>(
+                value: 'relato',
+                child: Row(children: [
+                  Icon(Icons.feedback_outlined, color: AppColors.textMuted, size: 20),
+                  const SizedBox(width: 12),
+                  Text('Enviar relato ou sugestão', style: TextStyle(color: AppColors.text)),
+                ]),
+              ),
+            ],
           ),
           IconButton(
             icon: Icon(Icons.refresh_outlined, color: AppColors.textMuted),

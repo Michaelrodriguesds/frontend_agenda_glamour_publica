@@ -9,6 +9,9 @@ class ApiEndpoints {
     defaultValue: 'https://belaagenda-api.onrender.com',
   );
 
+  /// Versão do app enviada junto dos relatos. Mude a cada nova versão.
+  static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '2.2.0');
+
   // ── Auth ────────────────────────────────────────────────────────
   static String get register      => '$_base/api/auth/register';
   static String get login         => '$_base/api/auth/login';
@@ -50,4 +53,8 @@ class ApiEndpoints {
   static String get marketingSegments  => '$_base/api/marketing/segments';
   static String marketingPrefs(String clientName) =>
       '$_base/api/marketing/prefs/${Uri.encodeComponent(clientName)}';
+
+  // ── Aviso de manutenção (público) e relatos para o admin ─────────────
+  static String get status   => '$_base/api/status';
+  static String get feedback => '$_base/api/feedback';
 }

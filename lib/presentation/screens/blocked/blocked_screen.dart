@@ -6,6 +6,7 @@ import '../../../core/utils/trial_gate.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/refresh_provider.dart';
 import '../../widgets/max_width.dart';
+import '../feedback/feedback_screen.dart';
 
 // Seu WhatsApp (DDI+DDD, só dígitos). Defina no build:
 //   --dart-define=SUPPORT_WHATSAPP=5521999999999
@@ -91,7 +92,17 @@ class BlockedScreen extends ConsumerWidget {
                   },
                   child: const Text('JÁ FUI LIBERADO — TENTAR NOVAMENTE'),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FeedbackScreen()),
+                  ),
+                  child: Text('Enviar mensagem ao suporte',
+                      style: TextStyle(color: AppColors.lavender)),
+                ),
+                const SizedBox(height: 8),
 
                 TextButton(
                   onPressed: () => ref.read(authProvider.notifier).logout(),

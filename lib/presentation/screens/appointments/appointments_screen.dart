@@ -326,7 +326,7 @@ class _DateField extends StatelessWidget {
         firstDate: DateTime(2025),
         lastDate: DateTime(2027),
         builder: (ctx, child) => Theme(
-          data: Theme.of(ctx).copyWith(colorScheme: ColorScheme.dark(primary: AppColors.rose, surface: AppColors.card)),
+          data: Theme.of(ctx).copyWith(colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: AppColors.rose, surface: AppColors.card)),
           child: child!,
         ),
       );
@@ -360,7 +360,7 @@ class _TimeField extends StatelessWidget {
         context: context,
         initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
         builder: (ctx, child) => Theme(
-          data: Theme.of(ctx).copyWith(colorScheme: ColorScheme.dark(primary: AppColors.rose, surface: AppColors.card)),
+          data: Theme.of(ctx).copyWith(colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: AppColors.rose, surface: AppColors.card)),
           child: child!,
         ),
       );

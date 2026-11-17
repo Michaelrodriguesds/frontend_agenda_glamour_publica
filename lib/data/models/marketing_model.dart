@@ -5,8 +5,8 @@ int _int(dynamic v) => v is num ? v.toInt() : 0;
 double _double(dynamic v) => v is num ? v.toDouble() : 0;
 String _str(dynamic v) => v is String ? v : '';
 
-// Um lembrete da lista "Para enviar hoje".
-// [type] = 'appointment' (agendada para amanhã) ou 'return' (hora de refazer).
+/// Um lembrete da lista "Para enviar hoje".
+/// [type] = 'appointment' (agendada para amanhã) ou 'return' (hora de refazer).
 class ReminderItem {
   final String key;
   final String type;
@@ -59,8 +59,8 @@ class RemindersData {
   final List<ReminderItem> appointments;
   final List<ReminderItem> returns;
 
-  // false = nenhum serviço do negócio tem "Dias para retorno" configurado
-  // (a aba mostra uma dica de onde configurar).
+  /// false = nenhum serviço do negócio tem "Dias para retorno" configurado
+  /// (a aba mostra uma dica de onde configurar).
   final bool returnConfigured;
 
   const RemindersData({

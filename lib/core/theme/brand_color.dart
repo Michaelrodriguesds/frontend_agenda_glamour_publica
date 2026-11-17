@@ -79,6 +79,25 @@ class BrandColor {
     return hsl.withLightness((hsl.lightness - 0.06).clamp(0.0, 1.0)).toColor();
   }
 
+  /// Devolve [c] ajustada (só o brilho, mantém o tom) para ter contraste
+  /// ≥ [min] sobre TODOS os fundos de [bgs]. Se já lê bem, não muda nada.
+  /// Usada em textos pequenos (ex.: números do calendário), que precisam
+  /// de mais contraste (4.5) que ícones e botões (3).
+  static Color readableOn(Color c, List<Color> bgs, {double min = 4.5}) {
+    bool ok(Color x) => bgs.every((b) => contrast(x, b) >= min);
+    if (ok(c)) return c;
+    final hsl = HSLColor.fromColor(c);
+    for (var step = 1; step <= 100; step++) {
+      final d = step / 100;
+      for (final l in [hsl.lightness - d, hsl.lightness + d]) {
+        if (l < 0 || l > 1) continue;
+        final x = hsl.withLightness(l).toColor();
+        if (ok(x)) return x;
+      }
+    }
+    return bgs.first.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+  }
+
   /// As duas cores são parecidas? (distância simples de RGB)
   static bool similar(Color a, Color b, {double limit = 60}) {
     double ch(double v) => v * 255;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/announcement_banner.dart';
 import '../../widgets/max_width.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
@@ -42,7 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // PC/notebook: largura de cartão; no celular nada muda.
       maxWidth: 460,
       child: Scaffold(
-      body: SafeArea(
+      body: AnnouncementScope(child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(28),
@@ -170,7 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         ),
-      ),
+      )),
     ));
   }
 }

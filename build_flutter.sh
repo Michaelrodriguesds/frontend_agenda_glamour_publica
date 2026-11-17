@@ -15,5 +15,8 @@ if [ ! -f web/index.html ]; then
   flutter create . --platforms=web
 fi
 
+# Troca o icone/nome padrao do Flutter pelos do BelaAgenda
+bash apply_web_icons.sh
+
 flutter pub get
 flutter build web --release --dart-define=API_URL="$API_URL"

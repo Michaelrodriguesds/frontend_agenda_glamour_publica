@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/theme/brand_color.dart';
 import '../../../data/models/availability_model.dart';
 import '../../../providers/availability_provider.dart';
 import '../../../providers/refresh_provider.dart';
@@ -166,28 +167,31 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ref.read(availabilityProvider.notifier)
                 .loadMonth(focused.month, focused.year, location: _location);
           },
+          // Todas as células são desenhadas por _DayCell, com cores
+          // explícitas e contraste garantido em QUALQUER estilo (claro,
+          // escuro...). Nada depende dos estilos padrão da biblioteca.
           calendarBuilders: CalendarBuilders(
-            defaultBuilder: (ctx, day, focused) {
-              final info = dayMap[day.day];
-              if (info == null) return null;
-              return _DayCell(
-                  day: day.day, status: info.status, selected: false);
-            },
-            selectedBuilder: (ctx, day, focused) {
-              final info = dayMap[day.day];
-              return _DayCell(
-                  day: day.day,
-                  status: info?.status ?? DayStatus.free,
-                  selected: true);
-            },
-            todayBuilder: (ctx, day, focused) {
-              final info = dayMap[day.day];
-              return _DayCell(
-                  day: day.day,
-                  status: info?.status ?? DayStatus.free,
-                  selected: false,
-                  isToday: true);
-            },
+            defaultBuilder: (ctx, day, focused) => _DayCell(
+                day: day.day,
+                status: dayMap[day.day]?.status,
+                selected: false),
+            outsideBuilder: (ctx, day, focused) => _DayCell(
+                day: day.day, status: null, selected: false, faded: true),
+            disabledBuilder: (ctx, day, focused) => _DayCell(
+                day: day.day, status: null, selected: false, faded: true),
+            holidayBuilder: (ctx, day, focused) => _DayCell(
+                day: day.day,
+                status: dayMap[day.day]?.status,
+                selected: false),
+            selectedBuilder: (ctx, day, focused) => _DayCell(
+                day: day.day,
+                status: dayMap[day.day]?.status ?? DayStatus.free,
+                selected: true),
+            todayBuilder: (ctx, day, focused) => _DayCell(
+                day: day.day,
+                status: dayMap[day.day]?.status ?? DayStatus.free,
+                selected: false,
+                isToday: true),
           ),
           // ── Tamanho compacto da grade ────────────
           rowHeight:    screenHeight < 700 ? 36 : 42,
@@ -212,8 +216,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
           calendarStyle: CalendarStyle(
             outsideDaysVisible: false,
-            defaultTextStyle:   TextStyle(color: AppColors.textMuted),
-            cellMargin:         EdgeInsets.all(2),
+            defaultTextStyle:   TextStyle(color: AppColors.text),
+            weekendTextStyle:   TextStyle(color: AppColors.text),
+            holidayTextStyle:   TextStyle(color: AppColors.text),
+            outsideTextStyle:   TextStyle(color: AppColors.textMuted),
+            disabledTextStyle:  TextStyle(color: AppColors.textMuted),
+            todayTextStyle:     TextStyle(color: AppColors.text),
+            selectedTextStyle:  TextStyle(color: AppColors.text),
+            cellMargin:         const EdgeInsets.all(2),
           ),
         ),
 
@@ -352,16 +362,18 @@ class _SlotCounter extends StatelessWidget {
 // ── Célula do dia ─────────────────────────────────────────────────
 
 class _DayCell extends StatelessWidget {
-  final int       day;
-  final DayStatus status;
-  final bool      selected;
-  final bool      isToday;
+  final int        day;
+  final DayStatus? status; // null = sem informação do servidor (neutro)
+  final bool       selected;
+  final bool       isToday;
+  final bool       faded;  // dia fora do mês / desabilitado
 
   const _DayCell({
     required this.day,
     required this.status,
     required this.selected,
     this.isToday = false,
+    this.faded = false,
   });
 
   Color get _color {
@@ -369,17 +381,27 @@ class _DayCell extends StatelessWidget {
       case DayStatus.free:    return AppColors.green;
       case DayStatus.partial: return AppColors.gold;
       case DayStatus.full:    return AppColors.rose;
-      case DayStatus.rest:    return AppColors.textDim;
+      case DayStatus.rest:    return AppColors.textMuted;
+      case null:              return AppColors.textMuted;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final color = _color;
     final bg = selected
-        ? _color.withValues(alpha: 0.3)
+        ? color.withValues(alpha: 0.3)
         : isToday
-            ? _color.withValues(alpha: 0.15)
+            ? color.withValues(alpha: 0.15)
             : Colors.transparent;
+
+    // Texto SEMPRE sem transparência e com contraste ≥ 4.5 sobre o fundo
+    // da tela e sobre o cartão (a transparência era o que apagava os
+    // números no estilo Claro). Dia sem informação usa a cor de texto
+    // normal do estilo.
+    final base = status == null && !faded ? AppColors.text : color;
+    final textColor = BrandColor.readableOn(
+        base, [AppColors.background, AppColors.card]);
 
     return Container(
       margin: const EdgeInsets.all(2),
@@ -388,9 +410,9 @@ class _DayCell extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(
           color: selected
-              ? _color
+              ? color
               : isToday
-                  ? _color.withValues(alpha: 0.6)
+                  ? color.withValues(alpha: 0.6)
                   : Colors.transparent,
           width: selected ? 1.5 : 1,
         ),
@@ -399,11 +421,9 @@ class _DayCell extends StatelessWidget {
         child: Text(
           '$day',
           style: TextStyle(
-            color: selected || isToday
-                ? _color
-                : _color.withValues(alpha: 0.8),
+            color: textColor,
             fontSize:   12,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.normal,
+            fontWeight: selected || isToday ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),

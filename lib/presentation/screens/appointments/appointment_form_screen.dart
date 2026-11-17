@@ -959,7 +959,7 @@ class _DateField extends StatelessWidget {
             lastDate:    DateTime(2027),
             builder:     (ctx, child) => Theme(
               data: Theme.of(ctx).copyWith(
-                  colorScheme: ColorScheme.dark(
+                  colorScheme: Theme.of(ctx).colorScheme.copyWith(
                       primary: AppColors.rose, surface: AppColors.card)),
               child: child!,
             ),

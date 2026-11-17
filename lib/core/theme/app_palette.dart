@@ -101,7 +101,7 @@ class AppPalette {
     error:         Color(0xFFE8527A),
     text:          Color(0xFFF5EEF8),
     textMuted:     Color(0xFF8A7A9A),
-    textDim:       Color(0xFF5A4A6A),
+    textDim:       Color(0xFF7A6A8A),
   );
 
   // ── 2. Lavanda — escuro com violeta ──────────────────────────────
@@ -218,7 +218,7 @@ class AppPalette {
     error:         Color(0xFFD63F6B),
     text:          Color(0xFF24161F),
     textMuted:     Color(0xFF6E5B69),
-    textDim:       Color(0xFF8C7A88),
+    textDim:       Color(0xFF7F6D7B),
     extraPink:     Color(0xFFC94A5E),
     extraBlue:     Color(0xFF2F72B8),
   );

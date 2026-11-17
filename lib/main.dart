@@ -17,6 +17,7 @@ import 'presentation/screens/notes/notes_screen.dart';
 import 'presentation/screens/clients/clients_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/blocked/blocked_screen.dart';
+import 'presentation/widgets/announcement_banner.dart';
 import 'presentation/widgets/bottom_nav.dart';
 import 'presentation/widgets/offline_banner.dart';
 import 'providers/auth_provider.dart';
@@ -292,23 +293,26 @@ class _MainShellState extends ConsumerState<_MainShell> {
 
       final content = KeyedSubtree(
         key: _contentKey,
-        child: Column(
-          children: [
-            // ── Banner offline (aparece/some com animação) ────────────
-            const OfflineBanner(),
-            Expanded(
-              child: IndexedStack(
-                index: _index,
-                children: List.generate(
-                  _builders.length,
-                  // Abas ainda não visitadas renderizam um espaço vazio
-                  // (sem custo, sem requisição) até o usuário realmente
-                  // tocar nelas pela primeira vez.
-                  (i) => _visited.contains(i) ? _builders[i]() : const SizedBox.shrink(),
+        // Faixa de aviso do administrador (manutenção/atualização) no topo.
+        child: AnnouncementScope(
+          child: Column(
+            children: [
+              // ── Banner offline (aparece/some com animação) ────────────
+              const OfflineBanner(),
+              Expanded(
+                child: IndexedStack(
+                  index: _index,
+                  children: List.generate(
+                    _builders.length,
+                    // Abas ainda não visitadas renderizam um espaço vazio
+                    // (sem custo, sem requisição) até o usuário realmente
+                    // tocar nelas pela primeira vez.
+                    (i) => _visited.contains(i) ? _builders[i]() : const SizedBox.shrink(),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
 

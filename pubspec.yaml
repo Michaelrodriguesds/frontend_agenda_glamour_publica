@@ -1,7 +1,7 @@
 name: belaagenda
 description: BelaAgenda — App de agendamento para negócios de beleza (multi-negócio)
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.3.1+5
 
 environment:
   sdk: ^3.9.2
