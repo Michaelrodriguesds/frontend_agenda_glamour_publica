@@ -9,8 +9,30 @@ a sua realidade**: serviços, locais, cor, nome e prazos próprios.
 
 | Data | Versão | O que mudou | Onde |
 | --- | --- | --- | --- |
+| 07/12/2026 | 2.4 | Login opcional com a digital (só app Android); quem não tem digital segue igual | App |
 | 06/11/2026 | 2.1 | Desempenho, layout para tablet/PC, estilos com a cor da marca, aba Clientes & Marketing, testes automáticos | Backend + App |
 | — | 2.0 | Versão multi-negócio: cadastro, teste grátis, bloqueio e liberação manual, configuração do negócio | Backend + App |
+
+---
+
+## 2.4 — 07/12/2026
+
+**Pedido:** quem tem celular com digital poder entrar com ela; quem não tem continua
+entrando com e-mail e senha, sem mudar mais nada.
+
+**Como funciona:** depois de entrar com e-mail e senha, o app pergunta "Entrar com a
+digital?". Se aceitar (e confirmar a digital), e-mail e senha ficam no armazenamento
+seguro do aparelho (Keystore). Na tela de login aparece o botão "ENTRAR COM A DIGITAL".
+Desativar: menu ⋮ → "Login com digital". Se a senha mudar, a digital é desativada
+sozinha e o app orienta a entrar de novo.
+
+**Segurança/compatibilidade:** só Android (no site e no PC nada aparece nem muda);
+qualquer falha do leitor vira "indisponível"; o login por e-mail/senha não foi alterado.
+
+**Onde:** `lib/data/services/biometric_*.dart`, `widgets/biometric_offer.dart`,
+`login_screen.dart`, `main.dart`, `home_screen.dart` (menu), Android (`MainActivity`
+agora `FlutterFragmentActivity`, permissão `USE_BIOMETRIC`, tema AppCompat só no Android ≤ 8),
+`test/biometric_service_test.dart`.
 
 ---
 

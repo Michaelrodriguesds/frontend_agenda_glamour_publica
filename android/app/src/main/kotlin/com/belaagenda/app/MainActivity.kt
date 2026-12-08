@@ -1,5 +1,6 @@
 package com.belaagenda.app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// local_auth (login com a digital) exige FragmentActivity.
+class MainActivity : FlutterFragmentActivity()

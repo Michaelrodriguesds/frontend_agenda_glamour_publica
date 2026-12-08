@@ -4,6 +4,7 @@ import '../../widgets/max_width.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../data/services/biometric_service.dart';
 import '../auth/register_screen.dart';
 import '../auth/forgot_password_screen.dart';
 
@@ -18,6 +19,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool  _obscure  = true;
+  bool  _bioReady = false; // digital ativada neste aparelho → mostra o botão
+
+  @override
+  void initState() {
+    super.initState();
+    // Voltou para o login (erro/saída): descarta o que foi digitado antes.
+    BiometricService.instance.clearPending();
+    _checkBio();
+  }
+
+  Future<void> _checkBio() async {
+    final svc = BiometricService.instance;
+    final ready = await svc.isAvailable() && await svc.isEnabled();
+    if (mounted && ready != _bioReady) setState(() => _bioReady = ready);
+  }
 
   @override
   void dispose() {
@@ -28,10 +44,47 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
+    // Guarda (só em memória) o que foi digitado: se o login der certo, a tela
+    // principal oferece ativar a digital. Se falhar, esta tela é refeita e
+    // descarta.
+    BiometricService.instance.rememberPending(_emailCtrl.text.trim(), _passCtrl.text);
     await ref.read(authProvider.notifier).login(
       _emailCtrl.text.trim(),
       _passCtrl.text,
     );
+  }
+
+  /// Login com a digital: pede a digital e, se reconhecida, faz o mesmo login
+  /// de sempre com o e-mail/senha guardados. Qualquer problema = a pessoa
+  /// continua podendo entrar normalmente com e-mail e senha.
+  Future<void> _loginBio() async {
+    final svc       = BiometricService.instance;
+    // Pegos ANTES de esperar: esta tela é desmontada durante o login.
+    final container = ProviderScope.containerOf(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (!await svc.authenticate(reason: 'Confirme sua digital para entrar no BelaAgenda')) {
+      return; // cancelou ou não reconheceu: nada acontece
+    }
+    final cred = await svc.readCredentials();
+    if (cred == null) {
+      if (mounted) setState(() => _bioReady = false);
+      return;
+    }
+
+    await container.read(authProvider.notifier).login(cred.email, cred.password);
+
+    final after = container.read(authProvider);
+    if (after.status != AuthStatus.authenticated &&
+        after.error == 'E-mail ou senha inválidos') {
+      // A senha mudou desde que a digital foi ativada: apaga o que estava
+      // guardado e orienta a entrar de novo (o app oferece ativar outra vez).
+      await svc.disable();
+      messenger.showSnackBar(SnackBar(
+        content: const Text('Sua senha mudou. Entre com e-mail e senha para ativar a digital de novo.'),
+        backgroundColor: AppColors.rose,
+      ));
+    }
   }
 
   @override
@@ -146,6 +199,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : const Text('ENTRAR'),
                   ),
+                  if (_bioReady) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: loading ? null : _loginBio,
+                      icon: const Icon(Icons.fingerprint),
+                      label: const Text('ENTRAR COM A DIGITAL'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.rose,
+                        side: BorderSide(color: AppColors.rose.withValues(alpha: 0.6)),
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Center(
                     child: TextButton(

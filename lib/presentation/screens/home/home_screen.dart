@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/greeting.dart';
 import '../../../data/models/appointment_model.dart';
+import '../../../data/services/biometric_service.dart';
 import '../../../providers/appointments_provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/refresh_provider.dart';
@@ -122,6 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             color: AppColors.card,
             onSelected: (v) {
               if (v == 'tema') _pickTheme();
+              if (v == 'digital') _digitalMenu();
               if (v == 'relato') {
                 Navigator.push(
                   context,
@@ -146,6 +148,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Text('Enviar relato ou sugestão', style: TextStyle(color: AppColors.text)),
                 ]),
               ),
+              // Só aparece no app Android (no navegador/PC não existe digital).
+              if (BiometricService.supportedPlatform)
+                PopupMenuItem<String>(
+                  value: 'digital',
+                  child: Row(children: [
+                    Icon(Icons.fingerprint, color: AppColors.textMuted, size: 20),
+                    const SizedBox(width: 12),
+                    Text('Login com digital', style: TextStyle(color: AppColors.text)),
+                  ]),
+                ),
             ],
           ),
           IconButton(
@@ -560,6 +572,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _snack(String msg, Color color) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(msg), backgroundColor: color));
+
+  /// Menu "Login com digital": desativa se estiver ativa; se não estiver,
+  /// explica como ativar (o convite aparece quando a pessoa entra digitando
+  /// e-mail e senha — o app não guarda a senha em memória para ativar depois).
+  Future<void> _digitalMenu() async {
+    final svc = BiometricService.instance;
+    if (!await svc.isAvailable()) {
+      if (mounted) {
+        _snack('Este aparelho não tem digital cadastrada.', AppColors.textMuted);
+      }
+      return;
+    }
+    final enabled = await svc.isEnabled();
+    if (!mounted) return;
+
+    if (enabled) {
+      final off = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppColors.card,
+          title: Text('Login com digital',
+              style: TextStyle(color: AppColors.text, fontSize: 16)),
+          content: Text(
+              'Está ativado neste aparelho. Quer desativar? O e-mail e a senha '
+              'guardados serão apagados e você volta a entrar só com e-mail e senha.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('Manter ativado',
+                    style: TextStyle(color: AppColors.textMuted))),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text('Desativar', style: TextStyle(color: AppColors.rose))),
+          ],
+        ),
+      );
+      if (off == true) {
+        await svc.disable();
+        if (mounted) _snack('Login com digital desativado', AppColors.textMuted);
+      }
+      return;
+    }
+
+    // Não está ativado: volta a oferecer no próximo login com e-mail e senha.
+    await svc.setNeverAsk(false);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.card,
+        title: Text('Ativar login com digital',
+            style: TextStyle(color: AppColors.text, fontSize: 16)),
+        content: Text(
+            'Toque em sair (ícone no topo) e entre de novo digitando e-mail e '
+            'senha. Depois de entrar, o app pergunta se você quer usar a digital.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Entendi', style: TextStyle(color: AppColors.rose))),
+        ],
+      ),
+    );
+  }
 }
 
 // ── Card de hoje ─────────────────────────────────────────────────

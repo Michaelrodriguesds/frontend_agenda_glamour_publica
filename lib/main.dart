@@ -18,6 +18,7 @@ import 'presentation/screens/clients/clients_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/blocked/blocked_screen.dart';
 import 'presentation/widgets/announcement_banner.dart';
+import 'presentation/widgets/biometric_offer.dart';
 import 'presentation/widgets/bottom_nav.dart';
 import 'presentation/widgets/offline_banner.dart';
 import 'providers/auth_provider.dart';
@@ -235,6 +236,16 @@ class _MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<_MainShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Se a pessoa acabou de entrar digitando e-mail e senha, oferece ativar o
+    // login com a digital (não faz nada nos demais casos).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) BiometricOffer.maybeOffer(context);
+    });
+  }
 
   // Construtores (não instâncias prontas) — cada tela só é efetivamente
   // criada (e, portanto, só dispara suas próprias requisições) na
