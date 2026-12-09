@@ -9,9 +9,27 @@ a sua realidade**: serviços, locais, cor, nome e prazos próprios.
 
 | Data | Versão | O que mudou | Onde |
 | --- | --- | --- | --- |
+| 08/12/2026 | 2.5 | Login com a digital também no site e no app instalado pelo navegador (passkeys) | App + Backend |
 | 07/12/2026 | 2.4 | Login opcional com a digital (só app Android); quem não tem digital segue igual | App |
 | 06/11/2026 | 2.1 | Desempenho, layout para tablet/PC, estilos com a cor da marca, aba Clientes & Marketing, testes automáticos | Backend + App |
 | — | 2.0 | Versão multi-negócio: cadastro, teste grátis, bloqueio e liberação manual, configuração do negócio | Backend + App |
+
+---
+
+## 2.5 — 08/12/2026
+
+**Pedido:** quem instalou o app pelo navegador (PWA) também poder entrar com a digital.
+
+**Como funciona:** igual ao app Android para a pessoa: depois de entrar com e-mail e
+senha o app oferece "Entrar com a digital?"; também dá para ativar/desativar em
+menu ⋮ → "Login com digital". Por baixo usa passkeys (WebAuthn): o aparelho guarda
+uma chave protegida pela digital e o servidor confere — **nenhuma senha fica guardada**.
+Se o navegador/aparelho não tiver digital, nada aparece e o login segue igual.
+
+**Onde:** `web/passkey.js` (ponte com o navegador, carregada em `web/index.html`),
+`lib/data/services/passkey_*.dart`, `login_screen.dart`, `biometric_offer.dart`,
+`home_screen.dart`, `auth_provider.dart`, `test/passkey_service_test.dart`.
+Exige o backend 2.4 e as variáveis `WEBAUTHN_RP_ID` / `WEBAUTHN_ORIGINS` no Render.
 
 ---
 

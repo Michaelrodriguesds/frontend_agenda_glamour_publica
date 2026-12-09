@@ -57,6 +57,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Chamado depois que o login com a digital já salvou o token.
+  void completeExternalLogin() {
+    state = const AuthState(status: AuthStatus.authenticated);
+  }
+
   Future<void> register({
     required String email,
     required String password,

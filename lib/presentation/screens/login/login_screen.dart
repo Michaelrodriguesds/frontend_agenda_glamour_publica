@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../data/services/biometric_service.dart';
+import '../../../data/services/passkey_service.dart';
 import '../auth/register_screen.dart';
 import '../auth/forgot_password_screen.dart';
 
@@ -20,13 +21,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passCtrl = TextEditingController();
   bool  _obscure  = true;
   bool  _bioReady = false; // digital ativada neste aparelho → mostra o botão
+  bool  _pkReady  = false; // digital do navegador ativada → mostra o botão
 
   @override
   void initState() {
     super.initState();
     // Voltou para o login (erro/saída): descarta o que foi digitado antes.
     BiometricService.instance.clearPending();
+    PasskeyService.instance.clearJustTyped();
     _checkBio();
+    _checkPasskey();
+  }
+
+  Future<void> _checkPasskey() async {
+    final svc = PasskeyService.instance;
+    if (!svc.isEnabledHere) return;
+    final ok = await svc.isSupported();
+    if (mounted && ok != _pkReady) setState(() => _pkReady = ok);
   }
 
   Future<void> _checkBio() async {
@@ -48,10 +59,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // principal oferece ativar a digital. Se falhar, esta tela é refeita e
     // descarta.
     BiometricService.instance.rememberPending(_emailCtrl.text.trim(), _passCtrl.text);
+    PasskeyService.instance.markJustTyped(_emailCtrl.text.trim());
     await ref.read(authProvider.notifier).login(
       _emailCtrl.text.trim(),
       _passCtrl.text,
     );
+  }
+
+  /// Login com a digital do navegador (passkey): o servidor confere a digital
+  /// e devolve o login; nenhuma senha é usada.
+  Future<void> _loginPasskey() async {
+    final container = ProviderScope.containerOf(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await PasskeyService.instance.login();
+    switch (result) {
+      case PasskeyLoginResult.ok:
+        container.read(authProvider.notifier).completeExternalLogin();
+        break;
+      case PasskeyLoginResult.cancelled:
+        break; // cancelou: nada acontece
+      case PasskeyLoginResult.expired:
+        if (mounted) setState(() => _pkReady = false);
+        messenger.showSnackBar(SnackBar(
+          content: const Text('Esta digital não vale mais. Entre com e-mail e senha para ativar de novo.'),
+          backgroundColor: AppColors.rose,
+        ));
+        break;
+      case PasskeyLoginResult.failed:
+        messenger.showSnackBar(SnackBar(
+          content: const Text('Não foi possível entrar com a digital. Tente com e-mail e senha.'),
+          backgroundColor: AppColors.rose,
+        ));
+        break;
+    }
   }
 
   /// Login com a digital: pede a digital e, se reconhecida, faz o mesmo login
@@ -199,6 +239,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : const Text('ENTRAR'),
                   ),
+                  if (_pkReady) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: loading ? null : _loginPasskey,
+                      icon: const Icon(Icons.fingerprint),
+                      label: const Text('ENTRAR COM A DIGITAL'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.rose,
+                        side: BorderSide(color: AppColors.rose.withValues(alpha: 0.6)),
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ],
                   if (_bioReady) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(

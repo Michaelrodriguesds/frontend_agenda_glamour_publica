@@ -21,6 +21,13 @@ class ApiEndpoints {
   static String get forgotPassword => '$_base/api/auth/forgot-password';
   static String get resetPassword  => '$_base/api/auth/reset-password';
 
+  // Login com a digital no navegador (passkeys)
+  static String get passkeyRegisterOptions => '$_base/api/auth/passkey/register/options';
+  static String get passkeyRegisterVerify  => '$_base/api/auth/passkey/register/verify';
+  static String get passkeyLoginOptions    => '$_base/api/auth/passkey/login/options';
+  static String get passkeyLoginVerify     => '$_base/api/auth/passkey/login/verify';
+  static String get passkeyRemove          => '$_base/api/auth/passkey/remove';
+
   // ── Configuração do negócio (logo, serviços, locais) ──────────────
   static String get businessConfig => '$_base/api/business/config';
 
